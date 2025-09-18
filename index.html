@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Valor posicional de las cifras</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    /* Variables de diseño */
+    :root {
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --bg-gradient: linear-gradient(to bottom, #1a3a5f, #0d2340);
+      --text: #1f2937;
+      --text-light: #6b7280;
+      --text-dark: #1e3a8a;
+      --title-color: #1e3a8a;
+      --subtitle-color: #6b7280;
+      --success: #10b981;
+      --success-light: #d1fae5;
+      --danger: #ef4444;
+      --danger-light: #fee2e2;
+      --warning: #ff9f43;
+      --progress-color: #ff9f43;
+      --card-bg: #ffffff;
+      --card-shadow: 0px 8px 24px rgba(0, 0, 0, 0.1);
+      --advice-bg: #e0effc;
+      --advice-text: #334155;
+      --perfect-score: #d946ef;
+      --border-radius: 20px;
+      --border-radius-small: 12px;
+      --border-radius-btn: 50px;
+      --transition: all 0.3s ease;
+      --btn-size: 60px;
+      --font-stack: 'Poppins', sans-serif;
+      --score-color: #254FBB;
+    }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: var(--font-stack);
+      background: var(--bg-gradient);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 2rem;
+    }
+    
+    .container {
+      width: 100%;
+      max-width: 500px;
+      background: var(--card-bg);
+      border-radius: var(--border-radius);
+      box-shadow: var(--card-shadow);
+      overflow: hidden;
+      padding: 2rem;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+    
+    /* Contenedor responsivo para pantallas grandes */
+    @media (min-width: 768px) {
+      body {
+        padding: 3rem;
+      }
+      .container {
+        max-width: 1200px;
+        width: 95%;
+        padding: 3rem 4rem;
+      }
+    }
+    
+    @media (min-width: 1024px) {
+      .container {
+        max-width: 1400px;
+        width: 90%;
+        padding: 4rem 5rem;
+      }
+    }
+    
+    h1 {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: var(--title-color);
+      margin-bottom: 0.5rem;
+      text-align: center;
+    }
+    h2 {
+      font-size: 1.2rem;
+      color: var(--subtitle-color);
+      margin-bottom: 1rem;
+      font-weight: 500;
+      text-align: center;
+    }
+    p {
+      color: var(--text-light);
+      margin-bottom: 1rem;
+      font-size: 1rem;
+    }
+    
+    /* Card de consejo */
+    .advice-card {
+      background: var(--advice-bg);
+      border-radius: var(--border-radius-small);
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      width: 100%;
+      text-align: center;
+    }
+    .advice-card p {
+      color: var(--advice-text);
+      margin: 0;
+      font-size: 1rem;
+    }
+    .advice-card span {
+      font-weight: 700;
+      color: var(--warning);
+    }
+    
+    /* Contenedor del número */
+    .number-container {
+      background: var(--advice-bg);
+      color: var(--advice-text);
+      border-radius: var(--border-radius-small);
+      padding: 20px;
+      text-align: center;
+      margin: 1rem 0;
+      width: 100%;
+      box-shadow: 0 4px 8px rgba(26, 58, 95, 0.2);
+    }
+    .number-container .number-display {
+      color: #1a3a5f;
+      font-weight: 700;
+      font-size: 2rem;
+      margin: 0.5rem 0;
+    }
+    
+    /* Botones */
+    button {
+      background: var(--warning);
+      color: white;
+      border: none;
+      padding: 15px 40px;
+      font-size: 1.2rem;
+      border-radius: var(--border-radius-btn);
+      cursor: pointer;
+      transition: var(--transition);
+      margin: 0.3rem;
+      min-height: var(--btn-size);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      width: auto;
+    }
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+    .btn-check {
+      background: var(--primary);
+    }
+    .btn-continue {
+      background: var(--success);
+    }
+    .btn-restart {
+      background: var(--warning);
+    }
+    .btn-infinite {
+      background: var(--primary);
+    }
+    
+    /* Barra de progreso */
+    .progress {
+      width: 100%;
+      height: 6px;
+      background: #e5e7eb;
+      border-radius: 3px;
+      margin: 1rem 0;
+      overflow: hidden;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: var(--progress-color);
+      transition: width var(--transition);
+    }
+    
+    /* Contador de puntuación para modo infinito */
+    .score-counter {
+      font-size: 1.5rem;
+      font-weight: bold;
+      color: var(--score-color);
+      margin: 1rem 0;
+      display: none;
+    }
+    
+    /* Temporizador */
+    .timer {
+      font-family: monospace;
+      font-size: 1.1rem;
+      margin-bottom: 0.8rem;
+      color: var(--text-dark);
+      font-weight: bold;
+    }
+    
+    /* Pantallas */
+    .screen {
+      display: none;
+      width: 100%;
+    }
+    .screen.active {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    
+    /* Cifra destacada */
+    .target-digit {
+      font-size: 3rem;
+      font-weight: bold;
+      color: var(--text-dark);
+      margin: 1rem 0;
+      letter-spacing: 2px;
+    }
+    
+    /* Número grande */
+    .number-display {
+      font-size: 2rem;
+      font-weight: bold;
+      letter-spacing: 1px;
+      margin: 0.5rem 0;
+      color: var(--text);
+    }
+    
+    /* Casillas de respuesta - Responsive mejorado con márgenes */
+    .options-container {
+      width: 100%;
+      padding: 0.5rem;
+      margin: 1.5rem 0;
+    }
+    
+    .options-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 0.6rem;
+      width: 100%;
+    }
+    
+    .option-btn {
+      width: 60px;
+      height: 60px;
+      background: #ffffff;
+      border: 2px solid #cbd5e1;
+      border-radius: var(--border-radius-small);
+      font-size: 1.2rem;
+      font-weight: 700;
+      text-align: center;
+      color: var(--text);
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin: 0;
+    }
+    
+    /* Para pantallas grandes (≥480px): 1 línea con 5 columnas */
+    @media (min-width: 480px) {
+      .options-grid {
+        display: flex;
+        justify-content: center;
+        gap: 0.6rem;
+      }
+      
+      .option-btn {
+        width: 60px;
+        height: 60px;
+        font-size: 1.2rem;
+      }
+    }
+    
+    /* Para pantallas pequeñas (<480px): 2 líneas con 3 columnas en la primera y 2 en la segunda */
+    @media (max-width: 479px) {
+      .options-grid {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+      
+      .option-btn {
+        width: calc(33.333% - 0.3rem);
+        height: 55px;
+        font-size: 1.1rem;
+        max-width: 80px;
+      }
+      
+      /* Para los dos últimos botones, hacemos que ocupen más ancho y los centramos */
+      .option-btn:nth-child(4),
+      .option-btn:nth-child(5) {
+        width: calc(50% - 0.25rem);
+        margin-top: 0.5rem;
+      }
+    }
+    
+    .option-btn:hover:not(:disabled) {
+      background: #f3f4f6;
+    }
+    .option-btn.selected {
+      background: var(--success-light);
+      border: 2px solid var(--success);
+    }
+    .option-btn.correct {
+      background: var(--success-light);
+      border: 2px solid var(--success);
+    }
+    .option-btn.incorrect {
+      background: var(--danger-light);
+      border: 2px solid var(--danger);
+    }
+    
+    /* Feedback */
+    .feedback {
+      margin: 1rem 0;
+      padding: 1rem;
+      border-radius: var(--border-radius-small);
+      display: none;
+      font-size: 0.9rem;
+      background: #fef3c7;
+      border: 1px solid #fcd34d;
+      color: var(--text);
+    }
+    .feedback.show {
+      display: block;
+    }
+    .feedback.correct {
+      background: var(--success-light);
+      border: 1px solid var(--success);
+      color: var(--success);
+    }
+    .feedback.incorrect {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid var(--danger);
+      color: var(--danger);
+    }
+    
+    /* Botones flotantes con emojis */
+    .floating-btn {
+      position: absolute;
+      background: transparent;
+      border: none;
+      padding: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: var(--transition);
+      cursor: pointer;
+      font-size: 1.5rem;
+      color: white;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+    }
+    
+    .floating-btn:hover {
+      transform: scale(1.1);
+    }
+    
+    .audio-toggle {
+      top: 1rem;
+      left: 1rem;
+    }
+    
+    .help-btn {
+      top: 1rem;
+      right: 1rem;
+    }
+    
+    /* Pantalla final */
+    .final-score {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--score-color);
+      margin: 1rem 0;
+      text-align: center;
+    }
+    .final-score-value {
+      font-size: 3em;
+      font-weight: 700;
+      display: block;
+      margin-top: 0.5rem;
+      color: var(--score-color);
+    }
+    .final-time {
+      font-size: 1.1rem;
+      margin: 0.8rem 0;
+      color: var(--text-dark);
+      text-align: center;
+    }
+    
+    /* Mensajes de pantalla final */
+    .final-message {
+      font-size: 1.8rem;
+      font-weight: 700;
+      margin: 1rem 0;
+      text-align: center;
+    }
+    
+    .congratulations {
+      color: var(--perfect-score);
+      animation: pulse 1.5s infinite;
+    }
+    
+    .encouragement {
+      color: var(--warning);
+    }
+    
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+      100% { transform: scale(1); }
+    }
+    
+    /* Imagen de pantalla inicial */
+    .start-screen-image {
+      max-width: 85%;
+      margin-top: 1.5rem;
+      border-radius: var(--border-radius-small);
+    }
+    
+    /* Logo y créditos */
+    .school-logo {
+      max-width: 150px;
+      margin: 1.5rem auto 0.5rem;
+      display: block;
+    }
+    
+    .credits {
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: #777;
+      text-align: center;
+    }
+    
+    /* OCULTAR elementos en pantallas no correspondientes */
+    #start-screen .school-logo,
+    #start-screen .credits,
+    #game-screen .school-logo,
+    #game-screen .credits {
+      display: none !important;
+    }
+    
+    /* Modal de ayuda */
+    .help-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+    
+    .help-content {
+      background: white;
+      padding: 2rem;
+      border-radius: var(--border-radius);
+      max-width: 90%;
+      width: 400px;
+      box-shadow: var(--card-shadow);
+      text-align: left;
+    }
+    
+    .help-content h2 {
+      margin-top: 0;
+      color: var(--text-dark);
+      text-align: center;
+    }
+    
+    .help-content ul {
+      margin: 0.6rem 0;
+      padding-left: 1.2rem;
+    }
+    
+    .help-content li {
+      margin: 0.4rem 0;
+      font-size: 0.9rem;
+    }
+    
+    .close-help {
+      position: absolute;
+      top: 0.6rem;
+      right: 0.6rem;
+      background: none;
+      border: none;
+      font-size: 1.5rem;
+      cursor: pointer;
+      color: #999;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    
+    .close-help:hover {
+      color: #333;
+    }
+    
+    /* Modal de confirmación */
+    .confirm-modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+    }
+    
+    .confirm-content {
+      background: white;
+      padding: 2rem;
+      border-radius: var(--border-radius);
+      max-width: 90%;
+      width: 320px;
+      box-shadow: var(--card-shadow);
+      text-align: center;
+    }
+    
+    .confirm-content h2 {
+      margin-top: 0;
+      color: var(--text-dark);
+      margin-bottom: 1rem;
+    }
+    
+    .confirm-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-top: 1.5rem;
+    }
+    
+    .confirm-buttons button {
+      width: 45%;
+      max-width: 120px;
+    }
+    
+    /* Confeti */
+    .confetti {
+      position: fixed;
+      top: -10px;
+      width: 10px;
+      height: 10px;
+      pointer-events: none;
+      z-index: 1000;
+      opacity: 0.8;
+    }
+    
+    /* Indicador de carga de audios */
+    .loading-indicator {
+      position: fixed;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 5px 10px;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      z-index: 1000;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Pantalla de inicio -->
+    <div id="start-screen" class="screen active">
+      <h1>Valor posicional de las cifras</h1>
+      <h2>Identifica el lugar que ocupa la cifra destacada</h2>
+      <div class="advice-card">
+        <p>Selecciona el orden adecuado. <span>¡OJO</span>, puede haber más de un orden 🔎</p>
+      </div>
+      <button id="start-btn">Comenzar</button>
+      <img src="https://raw.githubusercontent.com/ManuelVS8/Efectos_audio/refs/heads/main/Ni%C3%B1os.png" alt="Niños estudiando" class="start-screen-image">
+    </div>
+    
+    <!-- Pantalla de juego -->
+    <div id="game-screen" class="screen">
+      <div id="timer" class="timer">00:00</div>
+      <div class="progress" id="progress-container">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <div class="score-counter" id="score-counter">Puntuación: 0</div>
+      <p>¿Qué lugar ocupa la cifra</p>
+      <div class="target-digit" id="target-digit">5</div>
+      <p>en el siguiente número?</p>
+      <div class="number-container">
+        <div class="number-display" id="number-display">97.546</div>
+      </div>
+      
+      <!-- Contenedor de opciones con márgenes -->
+      <div class="options-container">
+        <div class="options-grid" id="options-grid"></div>
+      </div>
+      
+      <button id="check-btn" class="btn-check">Comprobar</button>
+      <button id="next-btn" class="btn-continue" style="display: none;">Continuar</button>
+      <button id="menu-btn" class="btn-restart">Volver al menú</button>
+      
+      <div class="feedback" id="feedback"></div>
+    </div>
+    
+    <!-- Pantalla final -->
+    <div id="end-screen" class="screen">
+      <h1>Valor posicional</h1>
+      
+      <!-- Mensaje de felicitación o ánimo -->
+      <div id="final-message" class="final-message"></div>
+      
+      <div class="final-score">Puntuación:<span id="final-score-value" class="final-score-value">100</span></div>
+      <p id="final-time" class="final-time">Tiempo: 01:23</p>
+      
+      <button id="restart-btn">Volver a jugar</button>
+      <button id="infinite-btn" class="btn-infinite">Entrenamiento infinito</button>
+      
+      <img src="https://github.com/ManuelVS8/Efectos_audio/blob/1e2a36cdd1f8bedcb578a30f5ec5cc8f21c287fe/Siurot.png?raw=true" alt="Logo del colegio" class="school-logo">
+      <div class="credits">Creado por Manuel J. Ventura</div>
+    </div>
+  </div>
+  
+  <!-- Botones flotantes -->
+  <button class="audio-toggle floating-btn" id="audio-toggle">🔊</button>
+  <button class="help-btn floating-btn" id="help-btn">ℹ️</button>
+  
+  <!-- Modal de ayuda -->
+  <div class="help-modal" id="help-modal">
+    <div class="help-content">
+      <h2>Ayuda</h2>
+      <p>Indica qué orden ocupa la cifra destacada. ¡OJO, los valores están desordenados!</p>
+      <p>Cada opción representa un orden de unidad:</p>
+      <ul>
+        <li><strong>DM:</strong> Decenas de millar</li>
+        <li><strong>UM:</strong> Unidades de millar</li>
+        <li><strong>C:</strong> Centenas</li>
+        <li><strong>D:</strong> Decenas</li>
+        <li><strong>U:</strong> Unidades</li>
+      </ul>
+      <button class="close-help" id="close-help">×</button>
+    </div>
+  </div>
+  
+  <!-- Modal de confirmación -->
+  <div class="confirm-modal" id="confirm-modal">
+    <div class="confirm-content">
+      <h2>¿Quieres dejar la partida?</h2>
+      <div class="confirm-buttons">
+        <button id="confirm-yes" class="btn-check">Sí</button>
+        <button id="confirm-no" class="btn-continue">No</button>
+      </div>
+    </div>
+  </div>
+  
+  <!-- Indicador de carga de audios -->
+  <div class="loading-indicator" id="loading-indicator">Cargando audios...</div>
+  
+  <script>
+    // Estado del juego
+    let gameState = {
+      currentQuestion: 0,
+      score: 0,
+      infiniteScore: 0,
+      time: 0,
+      timerInterval: null,
+      selectedOptions: [],
+      currentNumber: '',
+      targetDigit: '',
+      correctPositions: [],
+      audioEnabled: true,
+      audioUnlocked: false,
+      isInfiniteMode: false,
+      audiosLoaded: false
+    };
+    
+    // Configuración
+    const CONFIG = {
+      totalQuestions: 6,
+      placeNames: ['DM', 'UM', 'C', 'D', 'U'],
+      confettiCount: 150
+    };
+    
+    // Referencias DOM
+    const startBtn = document.getElementById('start-btn');
+    const checkBtn = document.getElementById('check-btn');
+    const nextBtn = document.getElementById('next-btn');
+    const menuBtn = document.getElementById('menu-btn');
+    const restartBtn = document.getElementById('restart-btn');
+    const infiniteBtn = document.getElementById('infinite-btn');
+    
+    const startScreen = document.getElementById('start-screen');
+    const gameScreen = document.getElementById('game-screen');
+    const endScreen = document.getElementById('end-screen');
+    
+    const timer = document.getElementById('timer');
+    const progressBar = document.getElementById('progress-bar');
+    const progressContainer = document.getElementById('progress-container');
+    const scoreCounter = document.getElementById('score-counter');
+    const targetDigit = document.getElementById('target-digit');
+    const numberDisplay = document.getElementById('number-display');
+    const optionsGrid = document.getElementById('options-grid');
+    const feedback = document.getElementById('feedback');
+    const finalScoreValue = document.getElementById('final-score-value');
+    const finalTime = document.getElementById('final-time');
+    const finalMessage = document.getElementById('final-message');
+    const loadingIndicator = document.getElementById('loading-indicator');
+    
+    // Botones flotantes
+    const audioToggle = document.getElementById('audio-toggle');
+    const helpBtn = document.getElementById('help-btn');
+    const helpModal = document.getElementById('help-modal');
+    const closeHelp = document.getElementById('close-help');
+    
+    // Modal de confirmación
+    const confirmModal = document.getElementById('confirm-modal');
+    const confirmYes = document.getElementById('confirm-yes');
+    const confirmNo = document.getElementById('confirm-no');
+    
+    // Cargar audios externos
+    const audioFiles = {
+      correct: new Audio('https://raw.githubusercontent.com/ManuelVS8/Efectos_audio/7b86808e254100aeaba6285b3e0b82650ae78055/Correcto.mp3'),
+      victory: new Audio('https://raw.githubusercontent.com/ManuelVS8/Efectos_audio/7b86808e254100aeaba6285b3e0b82650ae78055/Termin%C3%A9.mp3'),
+      error: new Audio('https://raw.githubusercontent.com/ManuelVS8/Efectos_audio/7b86808e254100aeaba6285b3e0b82650ae78055/Error.mp3'),
+      tap: new Audio('https://raw.githubusercontent.com/ManuelVS8/Efectos_audio/37b3eb2da9c15c04dfb71dfe1be60f088ea3cdfc/Tap.mp3'),
+      final: new Audio('https://raw.githubusercontent.com/ManuelVS8/Efectos_audio/0b28bf817be00a46c460204ed9127cfd919eea3c/Final.mp3')
+    };
+    
+    // Precargar audios
+    function preloadAudios() {
+      if (gameState.audiosLoaded) return;
+      
+      loadingIndicator.style.display = 'block';
+      let loadedCount = 0;
+      const totalAudios = Object.keys(audioFiles).length;
+      
+      // Función para verificar si todos los audios han cargado
+      function checkAllLoaded() {
+        loadedCount++;
+        if (loadedCount === totalAudios) {
+          gameState.audiosLoaded = true;
+          loadingIndicator.style.display = 'none';
+          console.log('Todos los audios precargados correctamente');
+        }
+      }
+      
+      // Configurar cada audio para precarga
+      Object.values(audioFiles).forEach(audio => {
+        // Establecer el atributo preload
+        audio.preload = 'auto';
+        
+        // Evento cuando el audio se puede reproducir completamente
+        audio.addEventListener('canplaythrough', checkAllLoaded, { once: true });
+        
+        // Evento por si ocurre un error al cargar
+        audio.addEventListener('error', () => {
+          console.error('Error al cargar audio:', audio.src);
+          checkAllLoaded(); // Contar como cargado aunque haya error para no bloquear
+        }, { once: true });
+        
+        // Iniciar la carga del audio
+        audio.load();
+      });
+      
+      // Si después de 5 segundos no han cargado todos, ocultar el indicador
+      setTimeout(() => {
+        if (!gameState.audiosLoaded) {
+          loadingIndicator.style.display = 'none';
+          console.warn('No todos los audios se pudieron precargar en el tiempo esperado');
+        }
+      }, 5000);
+    }
+    
+    // Función para desbloquear audio
+    function unlockAudio() {
+      if (!gameState.audioUnlocked) {
+        // Crear un contexto de audio para desbloquear el audio
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) {
+          const audioContext = new AudioContext();
+          // Crear un oscilador silencioso
+          const oscillator = audioContext.createOscillator();
+          const gainNode = audioContext.createGain();
+          oscillator.connect(gainNode);
+          gainNode.connect(audioContext.destination);
+          
+          // Configurar el oscilador para que sea silencioso
+          gainNode.gain.value = 0.001;
+          oscillator.type = 'sine';
+          oscillator.frequency.value = 1;
+          
+          // Iniciar y detener el oscilador inmediatamente
+          oscillator.start();
+          oscillator.stop(audioContext.currentTime + 0.001);
+          
+          gameState.audioUnlocked = true;
+          
+          // Precargar audios después de desbloquear el audio
+          preloadAudios();
+        } else {
+          // Si no hay soporte para Web Audio API, marcar como desbloqueado de todos modos
+          gameState.audioUnlocked = true;
+          preloadAudios();
+        }
+      }
+    }
+    
+    // Funciones de sonido
+    function reproducirSonidoCorrecto() {
+      if (gameState.audioEnabled && gameState.audioUnlocked && audioFiles.correct) {
+        audioFiles.correct.currentTime = 0;
+        audioFiles.correct.play().catch(e => console.log("Error reproduciendo sonido correcto:", e));
+      }
+    }
+    
+    function reproducirSonidoVictoria() {
+      if (gameState.audioEnabled && gameState.audioUnlocked && audioFiles.victory) {
+        audioFiles.victory.currentTime = 0;
+        audioFiles.victory.play().catch(e => console.log("Error reproduciendo sonido victoria:", e));
+      }
+    }
+    
+    function reproducirSonidoError() {
+      if (gameState.audioEnabled && gameState.audioUnlocked && audioFiles.error) {
+        audioFiles.error.currentTime = 0;
+        audioFiles.error.play().catch(e => console.log("Error reproduciendo sonido error:", e));
+      }
+    }
+    
+    function reproducirSonidoFinal() {
+      if (gameState.audioEnabled && gameState.audioUnlocked && audioFiles.final) {
+        audioFiles.final.currentTime = 0;
+        audioFiles.final.play().catch(e => console.log("Error reproduciendo sonido final:", e));
+      }
+    }
+    
+    function reproducirSonidoTap() {
+      if (gameState.audioEnabled && gameState.audioUnlocked && audioFiles.tap) {
+        audioFiles.tap.currentTime = 0;
+        audioFiles.tap.play().catch(e => console.log("Error reproduciendo sonido tap:", e));
+      }
+    }
+    
+    // Funciones utilitarias
+    function getRandomInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+    
+    function generateNumberWithDigit(targetDigit) {
+      let numberStr;
+      do {
+        numberStr = getRandomInt(10000, 99999).toString();
+      } while (!numberStr.includes(targetDigit));
+      return numberStr;
+    }
+    
+    function formatNumberWithDots(numStr) {
+      return numStr.replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+    }
+    
+    function shuffleArray(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+    
+    function formatTime(seconds) {
+      const mins = Math.floor(seconds / 60).toString().padStart(2, '0');
+      const secs = (seconds % 60).toString().padStart(2, '0');
+      return `${mins}:${secs}`;
+    }
+    
+    // Crear confeti
+    function createConfetti() {
+      const colors = ['#d946ef', '#ff9f43', '#3b82f6', '#10b981', '#facc15', '#ef4444'];
+      
+      for (let i = 0; i < CONFIG.confettiCount; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        confetti.style.left = Math.random() * 100 + 'vw';
+        confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+        confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+        confetti.style.width = Math.random() * 10 + 5 + 'px';
+        confetti.style.height = Math.random() * 10 + 5 + 'px';
+        
+        document.body.appendChild(confetti);
+        
+        const animation = confetti.animate([
+          { transform: `translate(0, 0) rotate(0deg)`, opacity: 0.8 },
+          { transform: `translate(${Math.random() * 100 - 50}px, ${window.innerHeight}px) rotate(${Math.random() * 360}deg)`, opacity: 0.2 }
+        ], {
+          duration: 3000 + Math.random() * 3000,
+          easing: 'cubic-bezier(0.2, 0.8, 0.8, 0.2)',
+          fill: 'forwards'
+        });
+        
+        animation.onfinish = () => confetti.remove();
+      }
+    }
+    
+    // Limpiar confeti
+    function clearConfetti() {
+      document.querySelectorAll('.confetti').forEach(el => el.remove());
+    }
+    
+    // Mostrar pantalla
+    function showScreen(screenName) {
+      startScreen.classList.remove('active');
+      gameScreen.classList.remove('active');
+      endScreen.classList.remove('active');
+      
+      if (screenName === 'start') startScreen.classList.add('active');
+      else if (screenName === 'game') gameScreen.classList.add('active');
+      else if (screenName === 'end') endScreen.classList.add('active');
+    }
+    
+    // Generar pregunta
+    function generateQuestion() {
+      const targetDigit = Math.floor(Math.random() * 10).toString();
+      const number = generateNumberWithDigit(targetDigit);
+      const correctPositions = [];
+      
+      for (let i = 0; i < number.length; i++) {
+        if (number[i] === targetDigit) {
+          correctPositions.push(CONFIG.placeNames[i]);
+        }
+      }
+      
+      return {
+        number,
+        targetDigit,
+        correctPositions,
+        options: shuffleArray([...CONFIG.placeNames])
+      };
+    }
+    
+    // Limpiar estado de las opciones
+    function clearOptionsState() {
+      gameState.selectedOptions = [];
+      
+      // Limpiar todas las clases de los botones de opción
+      const allOptionBtns = document.querySelectorAll('.option-btn');
+      allOptionBtns.forEach(btn => {
+        btn.classList.remove('selected', 'correct', 'incorrect');
+        btn.disabled = false;
+      });
+    }
+    
+    // Cargar pregunta
+    function loadQuestion() {
+      const questionData = generateQuestion();
+      gameState.currentNumber = questionData.number;
+      gameState.targetDigit = questionData.targetDigit;
+      gameState.correctPositions = questionData.correctPositions;
+      
+      targetDigit.textContent = questionData.targetDigit;
+      numberDisplay.textContent = formatNumberWithDots(questionData.number);
+      
+      // Limpiar estado de opciones antes de crear nuevos botones
+      clearOptionsState();
+      
+      // Crear botones de opciones
+      optionsGrid.innerHTML = '';
+      questionData.options.forEach(place => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = place;
+        btn.dataset.place = place;
+        btn.onclick = () => {
+          reproducirSonidoTap();
+          toggleOption(place);
+        };
+        optionsGrid.appendChild(btn);
+      });
+      
+      feedback.classList.remove('show');
+      checkBtn.disabled = false;
+      checkBtn.style.display = 'inline-flex';
+      nextBtn.style.display = 'none';
+      
+      // Actualizar progreso solo en modo normal
+      if (!gameState.isInfiniteMode) {
+        updateProgress();
+      }
+    }
+    
+    // Alternar opción
+    function toggleOption(place) {
+      const index = gameState.selectedOptions.indexOf(place);
+      const btn = optionsGrid.querySelector(`[data-place="${place}"]`);
+      
+      if (index === -1) {
+        gameState.selectedOptions.push(place);
+        btn.classList.add('selected');
+      } else {
+        gameState.selectedOptions.splice(index, 1);
+        btn.classList.remove('selected');
+      }
+    }
+    
+    // Comprobar respuesta
+    function checkAnswer() {
+      checkBtn.disabled = true;
+      
+      const selected = [...gameState.selectedOptions].sort();
+      const correct = [...gameState.correctPositions].sort();
+      const isCorrect = selected.length === correct.length && 
+                        selected.every((v, i) => v === correct[i]);
+      
+      if (isCorrect) {
+        reproducirSonidoCorrecto();
+        
+        if (gameState.isInfiniteMode) {
+          // Modo infinito: sumar 10 puntos y continuar
+          gameState.infiniteScore += 10;
+          scoreCounter.textContent = `Puntuación: ${gameState.infiniteScore}`;
+        } else {
+          // Modo normal: sumar 20 puntos
+          gameState.score += 20;
+        }
+        
+        // Deshabilitar todos los botones de opción para evitar interacciones
+        optionsGrid.querySelectorAll('.option-btn').forEach(btn => {
+          btn.disabled = true;
+        });
+        
+        // Pasar automáticamente a la siguiente pregunta sin feedback ni retardo
+        setTimeout(() => {
+          if (gameState.isInfiniteMode) {
+            // En modo infinito, simplemente cargar la siguiente pregunta
+            loadQuestion();
+          } else {
+            // En modo normal, avanzar y verificar si hemos terminado
+            gameState.currentQuestion++;
+            if (gameState.currentQuestion >= CONFIG.totalQuestions) {
+              endGame();
+            } else {
+              loadQuestion();
+            }
+          }
+        }, 500); // Pequeño retraso para dar tiempo al sonido
+      } else {
+        feedback.innerHTML = `<p>Incorrecto. La cifra ${gameState.targetDigit} aparece en: ${gameState.correctPositions.join(', ')}.</p>`;
+        feedback.className = 'feedback incorrect show';
+        reproducirSonidoError();
+        checkBtn.style.display = 'none';
+        nextBtn.style.display = 'inline-flex';
+        
+        // Resaltar respuestas incorrectas
+        optionsGrid.querySelectorAll('.option-btn').forEach(btn => {
+          const place = btn.dataset.place;
+          btn.disabled = true;
+          if (gameState.correctPositions.includes(place)) {
+            btn.classList.add('correct');
+          } else if (gameState.selectedOptions.includes(place)) {
+            btn.classList.add('incorrect');
+          }
+        });
+      }
+    }
+    
+    // Siguiente pregunta
+    function nextQuestion() {
+      reproducirSonidoTap();
+      
+      if (gameState.isInfiniteMode) {
+        loadQuestion();
+      } else {
+        gameState.currentQuestion++;
+        if (gameState.currentQuestion >= CONFIG.totalQuestions) {
+          endGame();
+        } else {
+          loadQuestion();
+        }
+      }
+    }
+    
+    // Actualizar progreso
+    function updateProgress() {
+      const progress = (gameState.currentQuestion / CONFIG.totalQuestions) * 100;
+      progressBar.style.width = `${progress}%`;
+    }
+    
+    // Actualizar temporizador
+    function updateTimer() {
+      timer.textContent = formatTime(gameState.time);
+    }
+    
+    // Iniciar juego
+    function startGame(isInfinite = false) {
+      // Desbloquear audio en la primera interacción
+      unlockAudio();
+      
+      // Limpiar cualquier confeti existente
+      clearConfetti();
+      
+      gameState = {
+        currentQuestion: 0,
+        score: 0,
+        infiniteScore: 0,
+        time: 0,
+        timerInterval: null,
+        selectedOptions: [],
+        currentNumber: '',
+        targetDigit: '',
+        correctPositions: [],
+        audioEnabled: gameState.audioEnabled, // Mantener configuración de audio
+        audioUnlocked: gameState.audioUnlocked,
+        isInfiniteMode: isInfinite,
+        audiosLoaded: gameState.audiosLoaded // Mantener estado de carga de audios
+      };
+      
+      // Configurar UI según modo
+      if (isInfinite) {
+        progressContainer.style.display = 'none';
+        scoreCounter.style.display = 'block';
+        scoreCounter.textContent = `Puntuación: 0`;
+      } else {
+        progressContainer.style.display = 'block';
+        scoreCounter.style.display = 'none';
+      }
+      
+      // Iniciar temporizador
+      gameState.timerInterval = setInterval(() => {
+        gameState.time++;
+        updateTimer();
+      }, 1000);
+      
+      showScreen('game');
+      loadQuestion();
+    }
+    
+    // Finalizar juego
+    function endGame() {
+      clearInterval(gameState.timerInterval);
+      
+      // Limpiar mensaje anterior
+      finalMessage.innerHTML = '';
+      finalMessage.className = 'final-message';
+      
+      if (gameState.isInfiniteMode) {
+        // Modo infinito: mostrar puntuación acumulada
+        finalScoreValue.textContent = gameState.infiniteScore;
+        finalMessage.innerHTML = `¡Has conseguido ${gameState.infiniteScore} puntos en el entrenamiento infinito! 🏆`;
+        finalMessage.classList.add('encouragement');
+        reproducirSonidoFinal();
+      } else {
+        // Modo normal: calcular puntuación porcentual
+        const totalScore = Math.round((gameState.score / (CONFIG.totalQuestions * 20)) * 100);
+        finalScoreValue.textContent = totalScore;
+        
+        if (totalScore === 100) {
+          // Mensaje de felicitación
+          finalMessage.innerHTML = '¡FELICIDADES! ¡PUNTUACIÓN PERFECTA! 🎉';
+          finalMessage.classList.add('congratulations');
+          reproducirSonidoVictoria();
+          createConfetti();
+        } else {
+          // Mensajes de ánimo según la puntuación
+          let encouragementMessage = '';
+          
+          if (totalScore >= 80) {
+            encouragementMessage = '¡Casi perfecto! ¡Sigue así! 🌟';
+          } else if (totalScore >= 60) {
+            encouragementMessage = '¡Buen trabajo! ¡Puedes mejorar! 💪';
+          } else if (totalScore >= 40) {
+            encouragementMessage = '¡Sigue practicando, lo harás mejor! 📚';
+          } else {
+            encouragementMessage = '¡No te rindas! ¡La práctica hace al maestro! 🎯';
+          }
+          
+          finalMessage.innerHTML = encouragementMessage;
+          finalMessage.classList.add('encouragement');
+          reproducirSonidoFinal();
+        }
+      }
+      
+      finalTime.textContent = `Tiempo: ${formatTime(gameState.time)}`;
+      showScreen('end');
+    }
+    
+    // Event Listeners
+    startBtn.onclick = () => {
+      reproducirSonidoTap();
+      startGame(false); // Modo normal
+    };
+    
+    checkBtn.onclick = checkAnswer;
+    nextBtn.onclick = nextQuestion;
+    
+    menuBtn.onclick = () => {
+      reproducirSonidoTap();
+      confirmModal.style.display = 'flex';
+    };
+    
+    restartBtn.onclick = () => {
+      reproducirSonidoTap();
+      startGame(false); // Modo normal
+    };
+    
+    infiniteBtn.onclick = () => {
+      reproducirSonidoTap();
+      startGame(true); // Modo infinito
+    };
+    
+    // Botón de audio
+    audioToggle.onclick = () => {
+      gameState.audioEnabled = !gameState.audioEnabled;
+      audioToggle.textContent = gameState.audioEnabled ? '🔊' : '🔇';
+      reproducirSonidoTap();
+    };
+    
+    // Modal de ayuda
+    helpBtn.onclick = () => {
+      reproducirSonidoTap();
+      helpModal.style.display = 'flex';
+    };
+    
+    closeHelp.onclick = () => {
+      reproducirSonidoTap();
+      helpModal.style.display = 'none';
+    };
+    
+    // Modal de confirmación
+    confirmYes.onclick = () => {
+      reproducirSonidoTap();
+      confirmModal.style.display = 'none';
+      clearInterval(gameState.timerInterval);
+      showScreen('start');
+    };
+    
+    confirmNo.onclick = () => {
+      reproducirSonidoTap();
+      confirmModal.style.display = 'none';
+    };
+    
+    // Cerrar modales al hacer clic fuera
+    helpModal.onclick = (e) => {
+      if (e.target === helpModal) {
+        helpModal.style.display = 'none';
+      }
+    };
+    
+    confirmModal.onclick = (e) => {
+      if (e.target === confirmModal) {
+        confirmModal.style.display = 'none';
+      }
+    };
+    
+    // Intentar precargar audios al cargar la página
+    window.addEventListener('load', () => {
+      // No precargamos automáticamente para evitar problemas con las políticas de autoplay
+      // Los audios se precargarán después de la primera interacción del usuario
+      console.log('Página cargada. Los audios se precargarán después de la primera interacción.');
+    });
+    
+    // Test inicial
+    console.log('Juego cargado correctamente');
+  </script>
+</body>
+</html>
